@@ -146,6 +146,26 @@ try {
     }
     await view.goto(baseURL + '/');
     await check('auto','light');
+    // Hold the actual dark images back while the user switches themes.
+    // The previous artwork must disappear immediately, even on a slow link.
+    let release;
+    const gate = new Promise(resolve => { release = resolve; });
+    await view.route(/\/(form(-small)?\.webp|aplunio-logo-inverse\.svg)$/, async route => {
+      await gate;
+      await route.continue();
+    });
+    try {
+      await control.selectOption('dark');
+      await view.waitForFunction(() => getComputedStyle(document.body).colorScheme === 'dark');
+      const during = await view.locator('picture img').evaluateAll(images =>
+        images.map(img => img.currentSrc));
+      assert.equal(during.length, 2);
+      assert.ok(during.every(url => !url.includes("form-light") && !url.endsWith("aplunio-logo.svg")));
+    } finally { release(); }
+    await check('dark','dark');
+    await control.selectOption('auto');
+    await check('auto','light');
+    console.log('PASS switch while artwork is loading', width);
     await view.emulateMedia({colorScheme:'dark'});
     await check('auto','dark');
     await control.selectOption('light');

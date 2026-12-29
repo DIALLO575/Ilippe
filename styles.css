@@ -48,6 +48,7 @@ body {
 :focus-visible { outline: 3px solid var(--focus); outline-offset: 5px }
 img, svg { display: block; max-width: 100% }
 img { height: auto }
+:root[data-theme-pending] picture { visibility: hidden }
 h1, h2, p, blockquote { margin: 0 }
 h1, h2 { font-weight: 400; line-height: 1.03; letter-spacing: -.066em; text-wrap: balance }
 h1 { font-size: clamp(3.25rem, 6.82vw, 7.5rem) }
@@ -68,6 +69,8 @@ a, button {
   min-height: 44px;
   gap: .65rem;
   font-size: .9375rem;
+}
+a:hover, button:hover {
   transition: color .2s, background-color .2s, border-color .2s;
 }
 .wrap { width: min(100% - 2 * var(--side), 1440px); margin-inline: auto }
