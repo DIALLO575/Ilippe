@@ -44,6 +44,7 @@ try {
         const css = getComputedStyle(nav);
         const cta = document.querySelector('main a[href="https://aplunio.com/"]');
         return {
+          height: document.documentElement.scrollHeight,
           overflow: document.documentElement.scrollWidth - innerWidth,
           belowHeader: title.top >= header.bottom - 1 && title.width > 100,
           images: [...document.images].every(img => img.complete && img.naturalWidth),
@@ -53,6 +54,10 @@ try {
         };
       });
       const context = route + ' at ' + width;
+      if (process.env.CI && [390, 1440].includes(width)) {
+        const name = route.split("/")[1] || "home";
+        await page.screenshot({ path: `test-results/layouts/${name}-${width}.jpg`, fullPage: true, quality: 90 });
+      }
       assert.ok(checks.overflow <= 1 && checks.images && checks.belowHeader, context);
       assert.equal(await page.locator("h1").count(), 1);
       if (route === "/" || route === "/work/") assert.ok(checks.cta < 820, context);
@@ -75,7 +80,7 @@ try {
         assert.ok(await nav.isHidden());
         assert.ok(await menu.evaluate(el=>el===document.activeElement));
       }
-      console.log('PASS',context);
+      console.log("PASS", context, "page", checks.height, "cta", checks.cta, "overflow", checks.overflow);
     }
     await page.goto(baseURL + '/work/#aplunio');
     await page.getByText('Online store', {exact:true}).click();
