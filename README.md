@@ -22,3 +22,9 @@ Static institutional site for the independent technology company behind Aplunio.
 Run `node --check main.js` and `node --test tests/site-smoke.test.mjs`. For the Chromium suite, install playwright-core as specified in the static checks workflow and run `node tests/browser-smoke.mjs`. Set CHROME_PATH if using a nonstandard browser location.
 
 Check both contact links and the active navigation color on the preview. Email delivery is outside the scope of the browser tests. No clipboard text is read. Copying requires a user action and a secure context, and visible text can always be copied manually.
+
+## Search and appearance
+
+Each page has a unique description, canonical HTTPS URL and JSON-LD graph. The main site uses the apex domain, trailing slashes and a single XML sitemap. Update each lastmod date only when the corresponding content, internal links or structured data changes materially. The 96, 180 and 512 pixel PNGs use the existing Illipe brand mark.
+
+The default Auto mode follows the system, including live changes. The optional Light and Dark preferences use local storage only. Theme-specific sources provide a separate silver sculpture and the official Aplunio inverse lockup on dark backgrounds. Without scripts, media queries select the stylesheet and images.

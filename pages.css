@@ -1,4 +1,10 @@
 /* Company and home */
+.crumb { display: flex; align-items: center; gap: 12px; font-size: .75rem; font-weight: 700; letter-spacing: .08em; text-transform: uppercase }
+.crumb > a { font: inherit; letter-spacing: inherit; color: inherit }
+.crumb > a:hover { text-decoration: underline; text-underline-offset: 5px }
+.crumb > [aria-hidden] { opacity: .6 }
+.crumb .live { margin-left: 6px }
+.product-copy picture { display: block }
 .hero { position: relative; isolation: isolate; overflow: hidden }
 .art {
   position: absolute; z-index: -1; inset: 0 0 0 auto;
@@ -11,46 +17,46 @@
 .hero p { max-width: min(43vw, 47ch); margin-bottom: 38px }
 .compact .hero-text { padding-block: clamp(78px, 7vw, 130px) }
 .compact .art img { object-position: 60% 34% }
-.paper { color: var(--ink); background: var(--paper) }
-.paper p { color: #484b50; margin-block: 20px }
+.paper { color: var(--fg); background: var(--panel) }
+.paper p { color: var(--quiet); margin-block: 20px }
 .story, .split, .contact {
   display: grid; grid-template-columns: .95fr 1fr; gap: 7%;
   align-items: start; padding-block: clamp(72px, 7.4vw, 136px);
 }
-.story + .story { border-top: 1px solid #17191d30 }
+.story + .story { border-top: 1px solid var(--rule) }
 .story h2 { margin-top: 26px }
-.prose p:first-child { margin-top: 0; color: var(--ink); font-size: clamp(1.4rem, 2vw, 2rem); line-height: 1.35; letter-spacing: -.038em }
+.prose p:first-child { margin-top: 0; color: var(--fg); font-size: clamp(1.4rem, 2vw, 2rem); line-height: 1.35; letter-spacing: -.038em }
 /* Aplunio */
-.product { background: var(--ivory); color: #242321; overflow: hidden; position: relative; isolation: isolate }
+.product { background: var(--product); color: var(--product-text); overflow: hidden; position: relative; isolation: isolate }
 .split { align-items: center; padding-block: clamp(82px, 7.5vw, 136px) }
-.product-label { color: #50443c }
-.product-label span { color: var(--terra); letter-spacing: .09em; display: inline-flex; align-items: center; gap: 8px }
-.product-label span::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: var(--clay) }
+.product-label { color: var(--product-quiet) }
+.product-label span, .live { color: var(--accent); letter-spacing: .09em; display: inline-flex; align-items: center; gap: 8px }
+.product-label span::before, .live::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: var(--clay) }
 .ap-logo { width: min(83%, 340px); margin: 37px 0 26px -4px }
-.product p { color: #534c48; margin-bottom: 36px; max-width: 42ch }
+.product p { color: var(--product-quiet); margin-bottom: 36px; max-width: 42ch }
 .product-art {
   position: absolute; inset: 0 -8% 0 auto; width: 65%; z-index: -1;
   display: grid; place-items: center;
   background: url("/assets/lines.svg") center / 100% 100% no-repeat,
-    radial-gradient(ellipse at 53% 56%, #f6bc995c 0%, #ffe5d766 36%, transparent 71%);
+    radial-gradient(ellipse at 53% 56%, var(--glow) 0%, var(--glow) 18%, transparent 71%);
   mask-image: linear-gradient(to right, transparent, #000 28%);
 }
 .symbol { width: clamp(175px, 19vw, 340px); filter: drop-shadow(0 24px 22px #8f36251e) }
 .feature .ap-logo { width: 196px; margin-block: 40px 20px }
 .feature h1 { font-size: clamp(2.5rem, 4.8vw, 5.35rem); margin-bottom: 26px }
-.examples { border-top: 1px solid #17191d55 }
-details { border-bottom: 1px solid #17191d40 }
+.examples { border-top: 1px solid var(--border) }
+details { border-bottom: 1px solid var(--rule) }
 details[open] { padding-bottom: 22px }
 summary {
   display: flex; align-items: center; justify-content: space-between; cursor: pointer;
   font-size: clamp(1.4rem, 2vw, 1.875rem); letter-spacing: -.04em; padding-block: 20px;
 }
 summary::-webkit-details-marker { display: none }
-summary::after { content: "+"; color: var(--terra) }
+summary::after { content: "+"; color: var(--accent) }
 details[open] summary::after { content: "−" }
-blockquote { max-width: 46ch; margin-bottom: 18px; color: #48413d }
-.copy { border: 1px solid #17191d45; border-radius: 30px; padding-inline: 18px; font-size: .875rem }
-.copy:hover { color: #fff; background: var(--terra); border-color: var(--terra) }
+blockquote { max-width: 46ch; margin-bottom: 18px; color: var(--quiet) }
+.copy { border: 1px solid var(--border); border-radius: 30px; padding-inline: 18px; font-size: .875rem }
+.copy:hover { color: #fff; background: var(--terra); border-color: var(--accent) }
 /* Contact */
 .contact { align-items: center; padding-block: clamp(80px, 9vw, 180px) }
 .contact-title h1 { margin: 28px 0; font-size: clamp(3rem, 5.8vw, 6.4rem) }
@@ -62,8 +68,8 @@ blockquote { max-width: 46ch; margin-bottom: 18px; color: #48413d }
 .channel div { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px 12px }
 .email { font-size: clamp(1.05rem, 1.4vw, 1.5rem); letter-spacing: -.02em; gap: 6px; overflow-wrap: anywhere }
 .email:hover { text-decoration: underline; text-underline-offset: .3em }
-.channel .copy { border-color: #ffffff59 }
-.channel .copy:hover { background: var(--paper); color: var(--ink) }
+.channel .copy { border-color: var(--border) }
+.channel .copy:hover { background: var(--fg); color: var(--bg) }
 @media (min-width: 1800px) {
   .art { right: calc(50% - 900px); mask-image: linear-gradient(90deg, transparent 0%, black 40%, black 83%, transparent) }
   .product-art { right: calc(50% - 990px); width: 1150px; mask-image: linear-gradient(90deg, transparent, black 28%, black 80%, transparent) }

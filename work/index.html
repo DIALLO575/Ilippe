@@ -3,26 +3,122 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Aplunio — A product of Illipe</title>
-  <meta name="theme-color" content="#101113">
-  <meta name="description" content="Aplunio is live. Describe your idea, refine the first version and publish a website, app or online store with AI.">
+  <title>Aplunio — AI website, app and online store builder | Illipe</title>
+  <meta name="color-scheme" content="light dark">
+  <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#060608" media="(prefers-color-scheme: dark)">
+  <meta name="description" content="Build a website, a business app or an online store with Aplunio, the AI builder by Illipe. Explore example prompts and start building at aplunio.com.">
   <meta name="robots" content="index,follow,max-image-preview:large">
   <link rel="canonical" href="https://illipe.org/work/">
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="Illipe">
-  <meta property="og:title" content="Aplunio — A product of Illipe">
-  <meta property="og:description" content="Aplunio is live. Describe your idea, refine the first version and publish a website, app or online store with AI.">
+  <meta property="og:title" content="Aplunio — AI website, app and online store builder | Illipe">
+  <meta property="og:description" content="Build a website, a business app or an online store with Aplunio, the AI builder by Illipe. Explore example prompts and start building at aplunio.com.">
   <meta property="og:url" content="https://illipe.org/work/">
   <meta property="og:image" content="https://illipe.org/assets/share.jpg">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
   <meta property="og:image:alt" content="Illipe, the technology company behind Aplunio">
   <meta name="twitter:card" content="summary_large_image">
-  <link rel="icon" type="image/svg+xml" href="/favicon.svg">
+  <meta property="og:locale" content="en_US">
+  <meta property="og:image:type" content="image/jpeg">
+  <meta name="twitter:title" content="Aplunio — AI website, app and online store builder | Illipe">
+  <meta name="twitter:description" content="Build a website, a business app or an online store with Aplunio, the AI builder by Illipe. Explore example prompts and start building at aplunio.com.">
+  <meta name="twitter:image" content="https://illipe.org/assets/share.jpg">
+  <meta name="twitter:image:alt" content="Illipe, the technology company behind Aplunio">
+  <link rel="icon" type="image/png" sizes="96x96" href="/assets/illipe-96.png">
+  <link rel="icon" type="image/svg+xml" sizes="any" href="/favicon.svg">
+  <link rel="apple-touch-icon" sizes="180x180" href="/assets/illipe-180.png">
   <link rel="preload" href="/assets/fonts/dm-400.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="/styles.css">
   <link rel="stylesheet" href="/pages.css">
-  <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Organization","@id":"https://illipe.org/#organization","url":"https://illipe.org/","name":"Illipe","logo":"https://illipe.org/assets/illipe-brandmark.svg","email":"contact@illipe.org"},{"@type":"WebPage","@id":"https://illipe.org/work/#webpage","name":"Aplunio — A product of Illipe","description":"Aplunio is live. Describe your idea, refine the first version and publish a website, app or online store with AI.","url":"https://illipe.org/work/","inLanguage":"en","publisher":{"@id":"https://illipe.org/#organization"},"about":{"@id":"https://aplunio.com/#software"}},{"@type":"SoftwareApplication","@id":"https://aplunio.com/#software","name":"Aplunio","url":"https://aplunio.com/","publisher":{"@id":"https://illipe.org/#organization"},"applicationCategory":"DeveloperApplication","operatingSystem":"Web"}]}</script>
+  <link rel="stylesheet" href="/dark.css" id="dark-theme" media="(prefers-color-scheme: dark)">
+  <script src="/theme.js"></script>
+  <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "Organization",
+      "@id": "https://illipe.org/#organization",
+      "name": "Illipe",
+      "url": "https://illipe.org/",
+      "description": "Illipe is an independent technology company and the creator of Aplunio, an AI platform for building websites, business apps and online stores.",
+      "logo": {
+        "@type": "ImageObject",
+        "url": "https://illipe.org/assets/illipe-512.png",
+        "width": 512,
+        "height": 512
+      },
+      "email": "contact@illipe.org"
+    },
+    {
+      "@type": "WebSite",
+      "@id": "https://illipe.org/#website",
+      "name": "Illipe",
+      "alternateName": "illipe.org",
+      "url": "https://illipe.org/",
+      "inLanguage": "en",
+      "publisher": {
+        "@id": "https://illipe.org/#organization"
+      }
+    },
+    {
+      "@type": "WebPage",
+      "@id": "https://illipe.org/work/#webpage",
+      "url": "https://illipe.org/work/",
+      "name": "Aplunio — AI website, app and online store builder | Illipe",
+      "description": "Build a website, a business app or an online store with Aplunio, the AI builder by Illipe. Explore example prompts and start building at aplunio.com.",
+      "inLanguage": "en",
+      "isPartOf": {
+        "@id": "https://illipe.org/#website"
+      },
+      "publisher": {
+        "@id": "https://illipe.org/#organization"
+      },
+      "about": {
+        "@id": "https://illipe.org/#aplunio"
+      },
+      "mainEntity": {
+        "@id": "https://illipe.org/#aplunio"
+      },
+      "breadcrumb": {
+        "@id": "https://illipe.org/work/#breadcrumb"
+      }
+    },
+    {
+      "@type": "Service",
+      "@id": "https://illipe.org/#aplunio",
+      "name": "Aplunio",
+      "url": "https://aplunio.com/",
+      "serviceType": "AI website and application builder",
+      "description": "Aplunio turns descriptions into editable websites, apps and online stores.",
+      "provider": {
+        "@id": "https://illipe.org/#organization"
+      },
+      "image": "https://illipe.org/assets/aplunio-logo.svg"
+    },
+    {
+      "@type": "BreadcrumbList",
+      "@id": "https://illipe.org/work/#breadcrumb",
+      "itemListElement": [
+        {
+          "@type": "ListItem",
+          "position": 1,
+          "name": "Illipe",
+          "item": "https://illipe.org/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 2,
+          "name": "Products",
+          "item": "https://illipe.org/work/"
+        }
+      ]
+    }
+  ]
+}
+  </script>
   <script src="/main.js" defer></script>
 </head>
 <body id="top" class="page-work">
@@ -30,6 +126,15 @@
 <header class="site-header">
   <div class="wrap topline">
     <a class="logo" href="/" aria-label="Illipe home"><img src="/assets/illipe-wordmark.svg" width="102" height="44" alt="Illipe"></a>
+    <label class="appearance" hidden>
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 3a9 9 0 0 1 0 18Z" fill="currentColor"/></svg>
+      <select aria-label="Color theme" title="Color theme">
+        <option value="auto">Auto</option>
+        <option value="light">Light</option>
+        <option value="dark">Dark</option>
+      </select>
+      <svg width="13" height="13" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="m3 5 4 4 4-4"/></svg>
+    </label>
     <button type="button" class="toggle" aria-expanded="false" aria-controls="navigation" hidden>
       <span>Menu</span><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" stroke="currentColor" stroke-width="1.6"><path d="M2 8h20"/><path d="M2 16h20"/></svg>
     </button>
@@ -40,10 +145,10 @@
   <section class="product feature" id="aplunio">
     <div class="wrap split">
       <div class="product-copy">
-        <div class="product-label">A product of Illipe <span>Live</span></div>
-        <img class="ap-logo" width="1250" height="310" src="/assets/aplunio-logo.svg" alt="Aplunio">
-        <h1>From a description to a working app.</h1>
-        <p>Aplunio uses AI to build websites, apps and online stores. Try the first version, ask for changes and publish when you’re ready.</p>
+        <div class="crumb"><a href="/">Illipe</a><span aria-hidden="true">/</span>Products<span class="live">Live</span></div>
+        <picture><source data-dark="all" media="(prefers-color-scheme: dark)" srcset="/assets/aplunio-logo-inverse.svg"><img class="ap-logo" width="1250" height="310" src="/assets/aplunio-logo.svg" alt="Aplunio"></picture>
+        <h1>Build websites and apps with AI.</h1>
+        <p>Tell Aplunio what you need, from a portfolio to an online store. Try the first version, ask for changes and publish when you’re ready.</p>
         <div class="actions"><a class="button terra" href="https://aplunio.com/">Visit Aplunio <svg class="arrow out" width="20" height="20" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h16m-7-7 7 7-7 7"/></svg></a><a class="plain" href="#examples">See examples <svg class="arrow down" width="20" height="20" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h16m-7-7 7 7-7 7"/></svg></a></div>
       </div>
       <div class="product-art" aria-hidden="true"><img class="symbol" width="300" height="300" src="/assets/aplunio-symbole.svg" alt=""></div>

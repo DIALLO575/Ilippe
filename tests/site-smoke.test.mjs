@@ -30,7 +30,7 @@ for (const route of routes) {
     assert.equal(data['@context'],'https://schema.org');
     assert.ok(data['@graph'].some(node => node.url === url && node.name && node.description));
     if (route === '/' || route === '/work/') {
-      assert.match(html, /<span>Live<\/span>/);
+      assert.match(html, /<span(?: class="live")?>Live<\/span>/);
       assert.ok(data['@graph'].some(node => node.name === 'Aplunio' && node.url === 'https://aplunio.com/'));
     }
     for (const [image] of html.matchAll(/<img\b[^>]*>/g)) {
@@ -68,4 +68,64 @@ test('Brand assets, styles, motion, site map and bookmarks', () => {
   assert.match(read('main.js'),/window.location.replace\("\/contact\/"\)/);
   assert.match(htmlFor('/work/'), /id="aplunio"/);
   assert.match(read('robots.txt'), /Sitemap:\s*https:\/\/illipe\.org\/sitemap\.xml/);
+});
+
+test('Canonical URLs, redirects, dates and crawlable site links agree', () => {
+  const xml = read('sitemap.xml');
+  const expected = routes.map(route=>'https://illipe.org'+route);
+  const urls = Array.from(xml.matchAll(/<loc>([^<]+)<\/loc>/g), m=>m[1]);
+  assert.deepEqual(urls, expected);
+  const dates = Array.from(xml.matchAll(/<lastmod>([^<]+)<\/lastmod>/g), m=>m[1]);
+  assert.equal(dates.length, urls.length);
+  for (const date of dates) assert.equal(new Date(date).toISOString().slice(0,10), date);
+  const config = JSON.parse(read('vercel.json'));
+  assert.equal(config.trailingSlash,true);
+  const titles=new Set(), descriptions=new Set();
+  for (const route of routes) {
+    const html=htmlFor(route);
+    const title=html.match(/<title>(.+?)<\/title>/)[1];
+    const description=html.match(/name="description" content="([^"]+)"/)[1];
+    titles.add(title);
+    descriptions.add(description);
+    assert.ok(html.includes('property="og:url" content="https://illipe.org'+route+'"'));
+    assert.ok(html.includes('name="twitter:description" content="'+description+'"'));
+    for (const url of routes) assert.ok(html.includes('href="'+url+'"'));
+    assert.ok(config.redirects.some(r=>r.source===route+'index.html'&&r.destination===route&&r.permanent));
+    assert.doesNotMatch(html,/noindex|nofollow/);
+  }
+  assert.equal(titles.size,routes.length);
+  assert.equal(descriptions.size,routes.length);
+});
+test('Graph connects Illipe, its website, the product and real breadcrumbs', () => {
+  for (const route of routes) {
+    const html=htmlFor(route);
+    const graph=JSON.parse(html.match(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/)[1])['@graph'];
+    const find=t=>graph.find(n=>n['@type']===t);
+    const site=find('WebSite'), company=find('Organization');
+    const page=graph.find(n=>n['@id']==='https://illipe.org'+route+'#webpage');
+    assert.equal(site.name,'Illipe');
+    assert.equal(page.isPartOf['@id'],site['@id']);
+    assert.equal(site.publisher['@id'],company['@id']);
+    const icon=fs.readFileSync(local(new URL(company.logo.url).pathname));
+    assert.equal(icon.readUInt32BE(16),512);
+    assert.equal(icon.readUInt32BE(20),512);
+    if (route!=='/') {
+      const crumb=find('BreadcrumbList');
+      assert.equal(page.breadcrumb['@id'],crumb['@id']);
+      assert.deepEqual(crumb.itemListElement.map(i=>i.item),[site.url,page.url]);
+      assert.match(html,/class="crumb"/);
+    }
+    if (route==='/work/') assert.equal(find('Service').provider['@id'],company['@id']);
+  }
+});
+test('All pages use the system theme, the brand kit and the shared picker', () => {
+  for (const route of routes) {
+    const html=htmlFor(route);
+    assert.match(html,/prefers-color-scheme: dark/);
+    assert.match(html,/src="\/theme.js"/);
+    assert.equal((html.match(/<option value="(auto|light|dark)">/g)||[]).length,3);
+    assert.match(html,/rel="apple-touch-icon"/);
+  }
+  assert.match(read('assets/aplunio-logo-inverse.svg'),/#ED9B71/i);
+  assert.match(read('dark.css'),/color-scheme: dark/);
 });
