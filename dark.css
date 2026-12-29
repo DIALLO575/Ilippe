@@ -1,0 +1,18 @@
+:root {
+  color-scheme: dark;
+  --bg: #060608;
+  --fg: #f5f4f0;
+  --panel: #141518;
+  --nav: #cbccd0;
+  --quiet: #b8b9bf;
+  --rule: #ffffff30;
+  --border: #ffffff66;
+  --hover: #d7d7d6;
+  --mark: none;
+  --accent: #ed9b71;
+  --product: #201d1c;
+  --product-text: #fcfaf7;
+  --product-quiet: #d8cfca;
+  --glow: #bf5b3c38;
+  --focus: #80b3ff;
+}

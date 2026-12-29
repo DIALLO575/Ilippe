@@ -29,8 +29,8 @@ try {
   browser = await chromium.launch(chromePath
     ? { executablePath: chromePath, headless: true, args: ["--no-sandbox"] }
     : { headless: true, args: ["--no-sandbox"] });
-  for (const width of [320, 390, 720, 721, 768, 1280, 1440]) {
-    const page = await browser.newPage({viewport:{width,height:width===390?844:width===1440?900:820}, reducedMotion:"reduce"});
+  for (const colorScheme of ["dark","light"]) for (const width of [320, 390, 720, 721, 768, 1280, 1440]) {
+    const page = await browser.newPage({colorScheme,viewport:{width,height:width===390?844:width===1440?900:820}, reducedMotion:"reduce"});
     const errors = [];
     page.on('pageerror', e => errors.push(e.message));
     for (const route of ["/", "/company/", "/work/", "/contact/"]) {
@@ -44,6 +44,8 @@ try {
         const css = getComputedStyle(nav);
         const cta = document.querySelector('main a[href="https://aplunio.com/"]');
         return {
+          scheme: getComputedStyle(document.body).colorScheme,
+          logo: document.querySelector(".ap-logo")?.currentSrc,
           height: document.documentElement.scrollHeight,
           overflow: document.documentElement.scrollWidth - innerWidth,
           belowHeader: title.top >= header.bottom - 1 && title.width > 100,
@@ -53,15 +55,18 @@ try {
           art: document.querySelector('.art img')?.currentSrc,
         };
       });
-      const context = route + ' at ' + width;
+      const context = colorScheme + " " + route + ' at ' + width;
       if (process.env.CI && [320, 390, 720, 721, 1440].includes(width)) {
         const name = route.split("/")[1] || "home";
-        await page.screenshot({ path: `test-results/layouts/${name}-${width}.jpg`, fullPage: true, quality: 90 });
+        await page.screenshot({ path: `test-results/layouts/${name}-${colorScheme}-${width}.jpg`, fullPage: true, quality: 90 });
       }
       assert.ok(checks.overflow <= 1 && checks.images && checks.belowHeader, context);
       assert.equal(await page.locator("h1").count(), 1);
       if (route === "/" || route === "/work/") assert.ok(checks.cta < 820, context);
-      if (route === "/") assert.ok(checks.art.endsWith(width<=720?'form-small.webp':'form.webp'));
+      assert.equal(checks.scheme, colorScheme);
+      const art = 'form' + (colorScheme==='dark'?'':'-light') + (width<=720?'-small':'') + '.webp';
+      if (route === '/' || route === '/company/') assert.ok(checks.art.endsWith(art), context);
+      if (route === '/' || route === '/work/') assert.ok(checks.logo.endsWith(colorScheme==='dark'?'logo-inverse.svg':'logo.svg'));
       if (route === "/contact/") {
         assert.equal(await page.locator("main a[href^='mailto:']").count(),2);
         assert.ok(await page.locator('.email').first().evaluate(a=>a.getBoundingClientRect().top < 820));
@@ -125,6 +130,37 @@ try {
     }
     await user.close();
     console.log('PASS product, keyboard and clipboard',width);
+  }
+  for (const width of [390, 1440]) {
+    const view = await browser.newPage({viewport:{width,height:844},colorScheme:'light',reducedMotion:'reduce'});
+    const control = view.getByLabel("Color theme");
+    async function check(mode, scheme) {
+      await view.waitForFunction(expected => {
+        const logo = document.querySelector('.ap-logo');
+        const art = document.querySelector('.art img');
+        return getComputedStyle(document.body).colorScheme === expected &&
+          (!logo || (logo.complete && logo.naturalWidth && logo.currentSrc.endsWith(expected==='dark'?'logo-inverse.svg':'logo.svg'))) &&
+          (!art || (art.complete && art.naturalWidth && art.currentSrc.includes('form-light') === (expected==='light')));
+      }, scheme, {timeout:5000});
+      assert.equal(await control.inputValue(),mode);
+    }
+    await view.goto(baseURL + '/');
+    await check('auto','light');
+    await view.emulateMedia({colorScheme:'dark'});
+    await check('auto','dark');
+    await control.selectOption('light');
+    await check('light','light');
+    await view.reload();
+    await check('light','light');
+    await view.goto(baseURL + '/work/');
+    await check('light','light');
+    await control.selectOption('dark');
+    await view.emulateMedia({colorScheme:'light'});
+    await check('dark','dark');
+    await control.selectOption('auto');
+    await check('auto','light');
+    await view.close();
+    console.log('PASS OS change, manual choice, reload, navigation and Auto',width);
   }
   const basic = await browser.newPage({javaScriptEnabled:false,viewport:{width:320,height:700}});
   await basic.goto(baseURL+'/');
