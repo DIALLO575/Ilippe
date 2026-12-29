@@ -30,7 +30,7 @@ try {
     ? { executablePath: chromePath, headless: true, args: ["--no-sandbox"] }
     : { headless: true, args: ["--no-sandbox"] });
   for (const width of [320, 390, 720, 721, 768, 1280, 1440]) {
-    const page = await browser.newPage({viewport:{width,height:820}, reducedMotion:"reduce"});
+    const page = await browser.newPage({viewport:{width,height:width===390?844:width===1440?900:820}, reducedMotion:"reduce"});
     const errors = [];
     page.on('pageerror', e => errors.push(e.message));
     for (const route of ["/", "/company/", "/work/", "/contact/"]) {
@@ -54,7 +54,7 @@ try {
         };
       });
       const context = route + ' at ' + width;
-      if (process.env.CI && [390, 1440].includes(width)) {
+      if (process.env.CI && [320, 390, 720, 721, 1440].includes(width)) {
         const name = route.split("/")[1] || "home";
         await page.screenshot({ path: `test-results/layouts/${name}-${width}.jpg`, fullPage: true, quality: 90 });
       }
@@ -90,6 +90,41 @@ try {
     await page.waitForURL('**/contact/');
     assert.deepEqual(errors,[]);
     await page.close();
+  }
+  // In a fresh test profile, check actual copied text, keyboard traversal,
+  // the normal animation setting and the top-of-page product link.
+  for (const width of [390, 1440]) {
+    const user = await browser.newPage({
+      viewport:{width,height:844}, reducedMotion:"no-preference",
+      permissions:["clipboard-read","clipboard-write"],
+    });
+    await user.goto(baseURL + '/');
+    const direct = user.locator('.hero a[href="https://aplunio.com/"]');
+    assert.ok(await direct.isVisible());
+    if (width < 721) {
+      await user.getByRole('button',{name:'Menu'}).press('Enter');
+      await user.keyboard.press('Tab');
+      assert.ok(await user.locator('header .nav-home').evaluate(a=>document.activeElement===a));
+    }
+    await user.locator('header .nav-work').click();
+    await user.waitForURL('**/work/');
+    for (const option of ['Website','App','Online store']) {
+      const item = user.locator('details').filter({has:user.getByText(option,{exact:true})});
+      if (!(await item.evaluate(el=>el.open))) await item.locator('summary').click();
+      const expected = (await item.locator('blockquote').innerText()).trim();
+      await item.getByRole('button',{name:'Copy prompt'}).click();
+      await item.getByText('Copied',{exact:true}).waitFor({timeout:3000});
+      assert.equal(await user.evaluate(()=>navigator.clipboard.readText()),expected);
+    }
+    await user.goto(baseURL + '/contact/');
+    for (const email of ['contact@illipe.org','partnerships@illipe.org']) {
+      const row = user.locator('.channel').filter({hasText:email});
+      await row.getByRole('button',{name:'Copy email'}).click();
+      await row.getByText('Copied',{exact:true}).waitFor({timeout:3000});
+      assert.equal(await user.evaluate(()=>navigator.clipboard.readText()),email);
+    }
+    await user.close();
+    console.log('PASS product, keyboard and clipboard',width);
   }
   const basic = await browser.newPage({javaScriptEnabled:false,viewport:{width:320,height:700}});
   await basic.goto(baseURL+'/');

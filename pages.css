@@ -104,3 +104,19 @@ blockquote { max-width: 46ch; margin-bottom: 18px; color: #48413d }
   .channel p { margin-block: 10px }
   .copy { padding-inline: 13px; font-size: .8125rem }
 }
+/* Keep the top of the sculpture clear of the fade on wide phone screens. */
+@media (min-width: 555px) and (max-width: 720px) {
+  .art img, .compact .art img { object-position: 60% 10% }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .art img { animation: settle 1.6s cubic-bezier(.18,.74,.18,1) both }
+  @keyframes settle {
+    from { transform: scale(1.045); filter: brightness(.73) }
+    to { transform: none; filter: none }
+  }
+  .symbol { transition: transform .8s cubic-bezier(.22,.72,.28,1) }
+  .product:focus-within .symbol { transform: translateY(-7px) }
+}
+@media (prefers-reduced-motion: no-preference) and (hover: hover) {
+  .product:hover .symbol { transform: translateY(-7px) }
+}
