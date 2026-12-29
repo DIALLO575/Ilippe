@@ -8,7 +8,7 @@ import { chromium } from "playwright-core";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const mime = { ".html":"text/html", ".css":"text/css", ".js":"application/javascript",
- ".svg":"image/svg+xml", ".webp":"image/webp", ".png":"image/png", ".txt":"text/plain", ".xml":"application/xml" };
+ ".svg":"image/svg+xml", ".woff2":"font/woff2", ".jpg":"image/jpeg", ".webp":"image/webp", ".png":"image/png", ".txt":"text/plain", ".xml":"application/xml" };
 const server = createServer((request, response) => {
   let requested = decodeURIComponent(new URL(request.url, "http://localhost").pathname);
   if (requested.endsWith("/")) requested += "index.html";
@@ -29,98 +29,74 @@ try {
   browser = await chromium.launch(chromePath
     ? { executablePath: chromePath, headless: true, args: ["--no-sandbox"] }
     : { headless: true, args: ["--no-sandbox"] });
-  for (const width of [320, 390, 768, 1280]) {
-    const page = await browser.newPage({ viewport: { width, height: 820 }, reducedMotion: "reduce" });
-    await page.goto(baseURL + "/", { waitUntil: "domcontentloaded" });
-    const metrics = await page.evaluate(() => ({
-      scrollWidth: document.documentElement.scrollWidth,
-      innerWidth: window.innerWidth,
-      heading: document.querySelector("h1")?.getBoundingClientRect().toJSON(),
-      header: document.querySelector(".site-header")?.getBoundingClientRect().toJSON(),
-      heroBackground: getComputedStyle(document.querySelector(".hero")).backgroundImage,
-      heroBounds: document.querySelector(".hero").getBoundingClientRect().toJSON()
-    }));
-    assert.ok(metrics.scrollWidth <= metrics.innerWidth + 1,
-      `horizontal overflow at ${width}px: ${metrics.scrollWidth} > ${metrics.innerWidth}`);
-    assert.ok(metrics.heroBackground.includes("hero-illipe-v2.webp"), `wide hero not applied at ${width}px`);
-    assert.ok(metrics.heroBounds.width >= width - 1, `hero is not full-bleed at ${width}px`);
-    const actualImage = await page.evaluate(async () => {
-      const image = new Image();
-      image.src = "/assets/hero-illipe-v2.webp";
-      await image.decode();
-      return {width: image.naturalWidth, height: image.naturalHeight};
-    });
-    assert.equal(actualImage.width, 1600, "unexpected wide hero width");
-    assert.equal(actualImage.height, 760, "unexpected wide hero height");
-    assert.equal(await page.locator(".hero-photo").count(), 0, "portrait photo card still rendered");
-    assert.ok(metrics.heading.width > 100 && metrics.heading.height > 75,
-      `hero heading not laid out at ${width}px`);
-    assert.ok(metrics.heading.top >= metrics.header.bottom - 2,
-      `hero heading overlaps navigation at ${width}px`);
-
-    const toggle = page.locator(".menu-toggle");
-    if (width <= 760) {
-      assert.ok(await toggle.isVisible(), `menu toggle hidden at ${width}px`);
-      await toggle.click();
-      assert.equal(await toggle.getAttribute("aria-expanded"), "true");
-      assert.ok(await page.locator("#mobile-nav").isVisible());
-      await page.keyboard.press("Escape");
-      assert.equal(await toggle.getAttribute("aria-expanded"), "false");
-      await page.locator(".mobile-nav").evaluate(el => el.inert === true)
-        .then(inert => assert.ok(inert, "closed mobile menu should be inert"));
-    } else {
-      assert.ok(!(await toggle.isVisible()), `mobile toggle showing on desktop ${width}px`);
-      assert.ok(await page.locator(".main-nav").isVisible());
+  for (const width of [320, 390, 720, 721, 768, 1280, 1440]) {
+    const page = await browser.newPage({viewport:{width,height:820}, reducedMotion:"reduce"});
+    const errors = [];
+    page.on('pageerror', e => errors.push(e.message));
+    for (const route of ["/", "/company/", "/work/", "/contact/"]) {
+      const response = await page.goto(baseURL + route);
+      assert.equal(response.status(), 200);
+      await page.evaluate(() => document.fonts.ready);
+      const checks = await page.evaluate(() => {
+        const header = document.querySelector('header').getBoundingClientRect();
+        const title = document.querySelector('h1').getBoundingClientRect();
+        const nav = document.querySelector('header [aria-current]');
+        const css = getComputedStyle(nav);
+        const cta = document.querySelector('main a[href="https://aplunio.com/"]');
+        return {
+          overflow: document.documentElement.scrollWidth - innerWidth,
+          belowHeader: title.top >= header.bottom - 1 && title.width > 100,
+          images: [...document.images].every(img => img.complete && img.naturalWidth),
+          navReadable: css.color !== css.backgroundColor,
+          cta: cta.getBoundingClientRect().bottom,
+          art: document.querySelector('.art img')?.currentSrc,
+        };
+      });
+      const context = route + ' at ' + width;
+      assert.ok(checks.overflow <= 1 && checks.images && checks.belowHeader, context);
+      assert.equal(await page.locator("h1").count(), 1);
+      if (route === "/" || route === "/work/") assert.ok(checks.cta < 820, context);
+      if (route === "/") assert.ok(checks.art.endsWith(width<=720?'form-small.webp':'form.webp'));
+      if (route === "/contact/") {
+        assert.equal(await page.locator("main a[href^='mailto:']").count(),2);
+        assert.ok(await page.locator('.email').first().evaluate(a=>a.getBoundingClientRect().top < 820));
+        if (width>720) assert.ok(checks.navReadable,context);
+      }
+      const menu = page.locator('.toggle');
+      const nav = page.locator('#navigation');
+      assert.equal(await menu.isVisible(), width<=720);
+      assert.equal(await nav.isVisible(), width>720);
+      if (width<=720) {
+        await menu.click();
+        assert.equal(await menu.getAttribute('aria-expanded'),'true');
+        assert.ok(await nav.isVisible());
+        await page.keyboard.press("Escape");
+        assert.equal(await menu.getAttribute('aria-expanded'),'false');
+        assert.ok(await nav.isHidden());
+        assert.ok(await menu.evaluate(el=>el===document.activeElement));
+      }
+      console.log('PASS',context);
     }
+    await page.goto(baseURL + '/work/#aplunio');
+    await page.getByText('Online store', {exact:true}).click();
+    assert.ok(await page.locator('details[open] blockquote').filter({hasText:/ceramics/}).isVisible());
+    if (width<=720) await page.locator('.toggle').click();
+    await page.locator('header .nav-contact').click();
+    await page.waitForURL('**/contact/');
+    assert.deepEqual(errors,[]);
     await page.close();
-    console.log(`PASS viewport ${width}px: layout, image, navigation`);
   }
-
-  for (const route of ["/company/", "/work/", "/contact/"]) {
-    const page = await browser.newPage({viewport:{width:390,height:820}, reducedMotion:"reduce"});
-    const response = await page.goto(baseURL + route, {waitUntil:"domcontentloaded"});
-    assert.equal(response.status(), 200);
-    assert.ok((await page.locator("h1").count()) === 1);
-    const overflow = await page.evaluate(() => document.documentElement.scrollWidth - innerWidth);
-    assert.ok(overflow <= 1, `${route}: horizontal overflow on mobile by ${overflow}px`);
-    await page.close();
-    console.log(`PASS ${route} at 390px`);
-  }
-
-  // Direct contact navigation: no homepage scroll or duplicate contact section.
-  for (const width of [320, 390, 768, 1280]) {
-    const page = await browser.newPage({ viewport: { width, height: 820 }, reducedMotion: "reduce" });
-    await page.goto(baseURL + "/contact/", { waitUntil: "domcontentloaded" });
-    assert.ok((await page.locator("h1#contact-heading").innerText()).includes("conversation"));
-    const overflow = await page.evaluate(() => document.documentElement.scrollWidth - innerWidth);
-    assert.ok(overflow <= 1, `/contact/ horizontal overflow at ${width}px: ${overflow}`);
-    assert.equal(await page.locator('a.contact-item[href="mailto:contact@illipe.org"]').count(), 1);
-    assert.equal(await page.locator('a.contact-item[href="mailto:partnerships@illipe.org"]').count(), 1);
-    const cardTop = await page.locator(".contact-item").first().evaluate(el => el.getBoundingClientRect().top);
-    assert.ok(cardTop < 820, `first email card too low at ${width}px: ${cardTop}`);
-    await page.close();
-    console.log(`PASS /contact/ at ${width}px: email cards and no overflow`);
-  }
-
-  const desktop = await browser.newPage({ viewport: { width: 1280, height: 820 }, reducedMotion: "reduce" });
-  await desktop.goto(baseURL + "/", { waitUntil: "domcontentloaded" });
-  await desktop.locator("header .contact-nav").click();
-  await desktop.waitForURL("**/contact/");
-  assert.equal(new URL(desktop.url()).pathname, "/contact/");
-  await desktop.close();
-
-  const mobile = await browser.newPage({ viewport: { width: 390, height: 820 }, reducedMotion: "reduce" });
-  await mobile.goto(baseURL + "/work/", { waitUntil: "domcontentloaded" });
-  await mobile.locator(".menu-toggle").click();
-  await mobile.locator('#mobile-nav a[href="/contact/"]').click();
-  await mobile.waitForURL("**/contact/");
-  assert.equal(new URL(mobile.url()).pathname, "/contact/");
-  await mobile.goto(baseURL + "/#contact", { waitUntil: "domcontentloaded" });
-  await mobile.waitForURL("**/contact/");
-  assert.equal(new URL(mobile.url()).pathname, "/contact/");
-  await mobile.close();
-  console.log("PASS Contact navigation desktop/mobile and legacy hash redirect");
+  const basic = await browser.newPage({javaScriptEnabled:false,viewport:{width:320,height:700}});
+  await basic.goto(baseURL+'/');
+  assert.ok(await basic.locator('header .nav-work').isVisible());
+  await basic.locator('header .nav-work').click();
+  await basic.waitForURL('**/work/');
+  await basic.close();
+  const page = await browser.newPage();
+  await page.goto(baseURL+'/#contact');
+  await page.waitForURL('**/contact/');
+  await page.close();
 } finally {
   if (browser) await browser.close();
-  await new Promise(resolve => server.close(resolve));
+  await new Promise(resolve=>server.close(resolve));
 }

@@ -3,150 +3,77 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#17191D">
-  <meta name="description" content="Illipe is an independent technology venture creating and developing initiatives around real-world needs. Discover our approach and first initiative, Aplunio.">
+  <title>Illipe — The technology company behind Aplunio</title>
+  <meta name="theme-color" content="#101113">
+  <meta name="description" content="Illipe builds and runs software products. Explore Aplunio, our AI platform for creating websites, apps and online stores.">
   <meta name="robots" content="index,follow,max-image-preview:large">
+  <link rel="canonical" href="https://illipe.org/">
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="Illipe">
-  <meta property="og:title" content="Illipe | Independent Technology Venture">
-  <meta property="og:description" content="Illipe is an independent technology venture creating and developing initiatives around real-world needs. Discover our approach and first initiative, Aplunio.">
+  <meta property="og:title" content="Illipe — The technology company behind Aplunio">
+  <meta property="og:description" content="Illipe builds and runs software products. Explore Aplunio, our AI platform for creating websites, apps and online stores.">
   <meta property="og:url" content="https://illipe.org/">
-  <meta property="og:locale" content="en_US">
-  <meta name="twitter:card" content="summary">
-  <link rel="canonical" href="https://illipe.org/">
+  <meta property="og:image" content="https://illipe.org/assets/share.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Illipe, the technology company behind Aplunio">
+  <meta name="twitter:card" content="summary_large_image">
   <link rel="icon" type="image/svg+xml" href="/favicon.svg">
-  <link rel="preload" as="image" fetchpriority="high" href="/assets/hero-illipe-v2.webp" type="image/webp">
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700&display=swap" rel="stylesheet">
-  <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebSite","@id":"https://illipe.org/#website","name":"Illipe","alternateName":"illipe.org","url":"https://illipe.org/","description":"Illipe is an independent technology venture focused on real-world needs.","inLanguage":"en","publisher":{"@id":"https://illipe.org/#organization"}},{"@type":"Organization","@id":"https://illipe.org/#organization","name":"Illipe","url":"https://illipe.org/","description":"An independent founder-led technology venture developing initiatives focused on real-world needs.","logo":{"@type":"ImageObject","url":"https://illipe.org/assets/illipe-brandmark.svg","width":256,"height":256}},{"@type":"WebPage","@id":"https://illipe.org/#webpage","url":"https://illipe.org/","name":"Illipe | Independent Technology Venture","description":"Illipe is an independent technology venture creating and developing initiatives around real-world needs. Discover our approach and first initiative, Aplunio.","isPartOf":{"@id":"https://illipe.org/#website"},"about":{"@id":"https://illipe.org/#organization"},"inLanguage":"en"}]}</script>
+  <link rel="preload" href="/assets/fonts/dm-400.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="/styles.css">
-  <link rel="stylesheet" href="/polish.css">
+  <link rel="stylesheet" href="/pages.css">
+  <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Organization","@id":"https://illipe.org/#organization","url":"https://illipe.org/","name":"Illipe","logo":"https://illipe.org/assets/illipe-brandmark.svg","email":"contact@illipe.org"},{"@type":"WebPage","@id":"https://illipe.org/#webpage","name":"Illipe — The technology company behind Aplunio","description":"Illipe builds and runs software products. Explore Aplunio, our AI platform for creating websites, apps and online stores.","url":"https://illipe.org/","inLanguage":"en","publisher":{"@id":"https://illipe.org/#organization"},"about":{"@id":"https://illipe.org/#organization"}},{"@type":"SoftwareApplication","@id":"https://aplunio.com/#software","name":"Aplunio","url":"https://aplunio.com/","publisher":{"@id":"https://illipe.org/#organization"},"applicationCategory":"DeveloperApplication","operatingSystem":"Web"},{"@type":"WebSite","url":"https://illipe.org/","name":"Illipe","publisher":{"@id":"https://illipe.org/#organization"}}]}</script>
   <script src="/main.js" defer></script>
-  <title>Illipe | Independent Technology Venture</title>
 </head>
-<body class="page-home">
-  <a class="skip-link" href="#main">Skip to main content</a>
-  <header class="site-header" id="top">
-  <div class="container header-inner">
-    <a class="wordmark" href="/" aria-label="Illipe — home"><img src="/assets/illipe-wordmark.svg" width="116" height="50" alt="illipe" /></a>
-    <div class="nav-wrap">
-      <nav class="main-nav" aria-label="Primary navigation">
-        <a href="/company/">Company</a>
-        <a href="/work/">Our work</a>
-      </nav>
-      <a class="contact-nav" href="/contact/">Contact <span aria-hidden="true">↗</span></a>
-    </div>
-    <button class="menu-toggle" type="button" aria-label="Open navigation" aria-expanded="false" aria-controls="mobile-nav"><span></span><span></span></button>
+<body id="top" class="page-home">
+<a class="skip" href="#main">Skip to content</a>
+<header class="site-header">
+  <div class="wrap topline">
+    <a class="logo" href="/" aria-label="Illipe home"><img src="/assets/illipe-wordmark.svg" width="102" height="44" alt="Illipe"></a>
+    <button type="button" class="toggle" aria-expanded="false" aria-controls="navigation" hidden>
+      <span>Menu</span><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" stroke="currentColor" stroke-width="1.6"><path d="M2 8h20"/><path d="M2 16h20"/></svg>
+    </button>
+    <nav id="navigation" aria-label="Main"><a class="nav-home" href="/" aria-current="page">Home</a><a class="nav-company" href="/company/">Company</a><a class="nav-work" href="/work/">Products</a><a class="nav-contact" href="/contact/">Contact <svg class="arrow right" width="20" height="20" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h16m-7-7 7 7-7 7"/></svg></a></nav>
   </div>
-  <nav class="mobile-nav" id="mobile-nav" aria-label="Mobile navigation">
-    <a href="/">Home</a>
-    <a href="/company/">Company</a>
-    <a href="/work/">Our work</a>
-    <a href="/contact/">Contact</a>
-  </nav>
 </header>
-  <main id="main">
-<section class="hero" aria-labelledby="home-heading">
-  <div class="container hero-inner">
-    <div class="hero-main">
-      <div class="hero-copy">
-      <div class="section-kicker">An independent technology venture</div>
-      <h1 class="display" id="home-heading">Technology shaped<br>by <span class="soft">real needs.</span></h1>
-      <p class="copy lead hero-intro">Illipe is being built as a home for technology initiatives. We focus on understanding practical problems, developing thoughtful solutions and giving useful ideas room to grow.</p>
-      <div class="hero-actions">
-        <a class="button-outline" href="/company/">Discover Illipe <span aria-hidden="true">↗</span></a>
-        <a class="text-link" href="/work/">Explore our work <span aria-hidden="true">↗</span></a>
-      </div>
-      </div>
+<main id="main">
+  <section class="hero">
+    <picture class="art">
+      <source media="(max-width: 720px)" srcset="/assets/form-small.webp">
+      <img width="1536" height="1024" src="/assets/form.webp" alt="" fetchpriority="high">
+    </picture>
+    <div class="wrap hero-text">
+      <div class="eyebrow">Independent technology company</div>
+      <h1>The company<br>behind Aplunio.</h1>
+      <p>Illipe builds and runs software products. With Aplunio, anyone can create a website, app or store with AI.</p>
+      <div class="actions"><a class="button bright" href="/company/">About Illipe <svg class="arrow right" width="20" height="20" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h16m-7-7 7 7-7 7"/></svg></a><a class="plain" href="https://aplunio.com/">Visit Aplunio <svg class="arrow out" width="20" height="20" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h16m-7-7 7 7-7 7"/></svg></a></div>
     </div>
-  </div>
-  <div class="value-bar">
-    <div class="container value-grid" aria-label="What guides our work">
-      <div data-reveal class="value-item"><span class="value-icon" aria-hidden="true"><svg viewBox="0 0 40 40" fill="none"><path d="m20 5 14 8-14 8L6 13l14-8ZM6 21l14 8 14-8M6 28l14 8 14-8" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg></span><div><strong>Understand</strong><p>Start with needs worth solving.</p></div></div>
-      <div data-reveal class="value-item"><span class="value-icon" aria-hidden="true"><svg viewBox="0 0 40 40" fill="none"><path d="m15 11-10 9 10 9m10-18 10 9-10 9M23 7l-6 26" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></span><div><strong>Develop</strong><p>Turn ideas into useful technology.</p></div></div>
-      <div data-reveal class="value-item"><span class="value-icon" aria-hidden="true"><svg viewBox="0 0 40 40" fill="none"><path d="M7 32h26M10 26v6m7-13v13m7-20v20m7-25v25" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg></span><div><strong>Keep improving</strong><p>Learn and build for the long term.</p></div></div>
-    </div>
-  </div>
-</section>
-
-<section class="work-section" aria-labelledby="work-home-heading">
-  <div class="container work-overview">
-    <div data-reveal class="work-overview-copy">
-      <div class="section-kicker">01 / Our initiatives</div>
-      <h2 id="work-home-heading">Real ideas.<br>Real work.</h2>
-      <p class="copy">Illipe is being built as the parent home for distinct technology initiatives. We are starting with Aplunio.</p>
-      <a class="text-link" href="/work/">Explore our work <span aria-hidden="true">↗</span></a>
-    </div>
-    <article data-reveal class="initiative-card" aria-labelledby="initiative-name">
-      <div class="initiative-info">
-        <span class="initiative-eyebrow">FIRST INITIATIVE <span>IN DEVELOPMENT</span></span>
-        <h3 id="initiative-name" class="aplunio-heading"><img src="/assets/aplunio-logo-on-dark.svg" alt="Aplunio" width="420" height="104" decoding="async"></h3>
-        <p>Adaptable business applications designed around the way organizations actually work.</p>
-        <a class="initiative-link" href="/work/#aplunio">Discover Aplunio <span aria-hidden="true">↗</span></a>
+  </section>
+  <section class="product" aria-labelledby="product-title">
+    <div class="wrap split">
+      <div class="product-copy">
+        <div class="product-label">Our first product <span>Live</span></div>
+        <h2 id="product-title"><img class="ap-logo" width="1250" height="310" src="/assets/aplunio-logo.svg" alt="Aplunio"></h2>
+        <p>Describe what you want to make. Aplunio builds a first version you can try, change and publish from the same workspace.</p>
+        <div class="actions"><a class="button terra" href="https://aplunio.com/">Visit Aplunio <svg class="arrow out" width="20" height="20" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h16m-7-7 7 7-7 7"/></svg></a><a class="plain" href="/work/">How it works <svg class="arrow right" width="20" height="20" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h16m-7-7 7 7-7 7"/></svg></a></div>
       </div>
-      <div class="initiative-visual" aria-hidden="true">
-        <div class="visual-layer layer-back"></div>
-        <div class="visual-layer layer-front"></div>
-        <div class="visual-line"></div>
-        <div class="visual-caption">APLUNIO / 01</div>
-      </div>
-    </article>
-  </div>
-</section>
-
-<section data-reveal class="split-section container home-identity" aria-labelledby="identity-heading">
-  <div class="section-kicker">02 / The foundation</div>
-  <div class="split-body">
-    <h2 class="section-title" id="identity-heading">One foundation.<br>Room to build.</h2>
-    <p class="copy">Illipe is conceived as the parent venture for distinct technology initiatives. Each can address its own problems, serve its own audience and develop its own identity.</p>
-    <p class="copy">We are at the beginning of that journey. Our role is to establish a thoughtful foundation and build from real experience, rather than create the appearance of a large group before it exists.</p>
-    <a class="text-link" href="/company/">About the organization <span aria-hidden="true">↗</span></a>
-  </div>
-</section>
-
-<section data-reveal class="principle-section" aria-labelledby="approach-heading" id="approach">
-  <div class="container">
-  <div class="section-kicker">03 / Our approach</div>
-  <h2 class="section-title" id="approach-heading" style="margin-top:22px">The way we aim to build.</h2>
-  <div data-reveal class="principle-grid">
-    <article data-reveal class="principle"><span class="section-number">01 / UNDERSTAND</span><h3>Start with the problem.</h3><p>Listen, observe and look for genuine needs before deciding what to create.</p></article>
-    <article data-reveal class="principle"><span class="section-number">02 / BUILD</span><h3>Make it useful.</h3><p>Develop technology with clarity, care and attention to how it will be used.</p></article>
-    <article data-reveal class="principle"><span class="section-number">03 / IMPROVE</span><h3>Keep learning.</h3><p>Let practical experience guide the next iteration and the long-term direction.</p></article>
-  </div>
-  </div>
-</section>
-
-<section data-reveal class="next-section container" aria-labelledby="next-heading">
-  <h2 id="next-heading">A long-term perspective,<br>from the very beginning.</h2>
-  <div class="next-right">
-    <p>Illipe is young. We believe a clear direction matters more than grand claims. Learn more about the organization we're working to build.</p>
-    <a class="text-link" href="/company/">Get to know Illipe <span aria-hidden="true">↗</span></a>
-  </div>
-</section>
-<section class="inquiry-section" aria-labelledby="inquiry-heading">
-  <div class="container inquiry-inner" data-reveal>
-    <div class="inquiry-copy">
-      <div class="section-kicker">Open a conversation</div>
-      <h2 id="inquiry-heading">Something worth discussing?</h2>
-      <p>Questions, introductions, and ideas for working together.</p>
+      <div class="product-art" aria-hidden="true"><img class="symbol" width="300" height="300" src="/assets/aplunio-symbole.svg" alt=""></div>
     </div>
-    <a class="inquiry-action" href="/contact/">Get in touch <span aria-hidden="true">↗</span></a>
-  </div>
-</section></main>
-  <footer class="site-footer">
-  <div class="container">
-    <div class="footer-upper">
-      <div><a class="wordmark" href="/" aria-label="Illipe — home"><img src="/assets/illipe-wordmark.svg" width="116" height="50" alt="illipe" /></a><p class="footer-descriptor">An independent technology venture built around real needs.</p></div>
-      <nav class="footer-nav" aria-label="Footer navigation">
-        <div class="footer-nav-col"><strong>EXPLORE</strong><a href="/">Home</a><a href="/company/">Company</a><a href="/work/">Our work</a></div>
-        <div class="footer-nav-col"><strong>ILLIPE</strong><a href="/contact/">Contact</a><a href="mailto:contact@illipe.org">contact@illipe.org</a><a href="#top">Back to top ↑</a></div>
+  </section>
+  <section class="tail wrap">
+    <h2>Work with Illipe.</h2><a class="button bright" href="/contact/">Get in touch <svg class="arrow right" width="20" height="20" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h16m-7-7 7 7-7 7"/></svg></a>
+  </section>
+</main>
+<footer>
+  <div class="wrap">
+    <div class="foot-main">
+      <a class="logo" href="/" aria-label="Illipe home"><img src="/assets/illipe-wordmark.svg" width="102" height="44" alt="Illipe"></a>
+      <nav aria-label="Footer">
+        <a href="/">Home</a><a href="/company/">Company</a><a href="/work/">Products</a><a href="/contact/">Contact</a>
       </nav>
+      <a href="mailto:contact@illipe.org">contact@illipe.org <svg class="arrow out" width="20" height="20" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h16m-7-7 7 7-7 7"/></svg></a>
     </div>
-    <div class="footer-bottom">
-      <span>© <span id="year">2026</span> Illipe. All rights reserved.</span>
-      <span>Independent technology venture.</span>
-    </div>
+    <div class="foot-note"><small>© <span id="year">2026</span> Illipe</small><a class="plain" href="#top">Back to top <svg class="arrow up" width="20" height="20" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h16m-7-7 7 7-7 7"/></svg></a></div>
   </div>
 </footer>
 </body>
