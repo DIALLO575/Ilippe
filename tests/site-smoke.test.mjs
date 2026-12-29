@@ -1,104 +1,71 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
-import path from 'node:path';
-import { fileURLToPath } from 'node:url';
+import {fileURLToPath} from 'node:url';
 
-const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
-const read = p => fs.readFileSync(path.join(root, p), 'utf8');
-const urls = [
-  ['index.html', 'https://illipe.org/'],
-  ['company/index.html', 'https://illipe.org/company/'],
-  ['work/index.html', 'https://illipe.org/work/'],
-  ['contact/index.html', 'https://illipe.org/contact/']
-];
+const root = new URL('../', import.meta.url);
+const local = p => new URL(p.replace(/^\//,''), root);
+const read = p => fs.readFileSync(local(p), 'utf8');
+const routes = ['/', '/company/', '/work/', '/contact/'];
+const htmlFor = route => read(route + 'index.html');
+const styles = read('styles.css') + read('pages.css');
 
-for (const [file, canonical] of urls) {
-  test(`${file} remains valid, branded and indexable`, () => {
-    const html = read(file);
+for (const route of routes) {
+  const html = htmlFor(route);
+  const url = 'https://illipe.org' + route;
+  test(route + ' — identity, product, indexability', () => {
     assert.match(html, /<html lang="en">/);
     assert.match(html, /<meta name="viewport"/);
     assert.match(html, /<main id="main">/);
     assert.equal((html.match(/<h1\b/g) ?? []).length, 1);
-    assert.ok(html.includes(`rel="canonical" href="${canonical}"`));
+    assert.ok(html.includes('rel="canonical" href="' + url + '"'));
     assert.match(html, /name="robots" content="index,follow/);
     assert.match(html, /illipe-wordmark\.svg/);
-    assert.match(html, /href="\/polish\.css"/);
     assert.match(html, /aria-expanded="false"/);
-    const json = html.match(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/);
-    assert.ok(json, 'structured data should exist');
-    assert.equal(JSON.parse(json[1])['@context'], 'https://schema.org');
-    const imgs = [...html.matchAll(/<img\b[^>]*>/g)];
-    imgs.forEach(([image]) => assert.match(image, /\balt="[^"]*"/, 'images require alt text'));
+    assert.match(html, /href="https:\/\/aplunio\.com\/"/);
+    assert.match(html, /property="og:image" content="https:\/\/illipe.org\/assets\/share.jpg"/);
+    assert.ok(read('sitemap.xml').includes('<loc>'+url+'</loc>'));
+    assert.doesNotMatch(html, /in development|early product development|being developed|admin@|fonts\.google/i);
+    const data = JSON.parse(html.match(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/)[1]);
+    assert.equal(data['@context'],'https://schema.org');
+    assert.ok(data['@graph'].some(node => node.url === url && node.name && node.description));
+    if (route === '/' || route === '/work/') {
+      assert.match(html, /<span>Live<\/span>/);
+      assert.ok(data['@graph'].some(node => node.name === 'Aplunio' && node.url === 'https://aplunio.com/'));
+    }
+    for (const [image] of html.matchAll(/<img\b[^>]*>/g)) {
+      for (const attr of ['alt','width','height']) assert.ok(image.includes(attr + '="'), image);
+    }
+  });
+
+  test(route + ' — local destinations and navigation', () => {
+    assert.ok(html.includes('href="' + route + '" aria-current="page"'));
+    assert.equal(html.match(/aria-current="page"/g).length,1);
+    assert.ok(html.includes('href="/contact/"'));
+    assert.ok(!html.includes('href="/#contact"'));
+    assert.ok(html.includes('href="mailto:contact@illipe.org"'));
+    assert.equal(html.includes('href="mailto:partnerships@illipe.org"'),route==='/contact/');
+    for (const [,href] of html.matchAll(/(?:srcset|href|src)="([/#][^"]*)"/g)) {
+      const [path,fragment] = href.split('#');
+      const target = !path ? route + 'index.html' : path.endsWith('/') ? path + 'index.html' : path;
+      assert.ok(fs.existsSync(local(target)),fileURLToPath(local(target)));
+      if (fragment) assert.ok(read(target).includes('id="'+fragment+'"'), href);
+    }
   });
 }
-
-test('local links and referenced image and style assets exist', () => {
-  for (const [file] of urls) {
-    const html = read(file);
-    for (const match of html.matchAll(/(?:href|src)="(\/[^"]*)"/g)) {
-      const [url, fragment] = match[1].split('#');
-      const relative = url.replace(/^\//, '');
-      const target = !relative ? 'index.html' : relative.endsWith('/') ? relative + 'index.html' : relative;
-      assert.ok(fs.existsSync(path.join(root, target)), `${file}: missing ${url}`);
-      if (fragment) {
-        const targetHtml = read(target);
-        assert.ok(targetHtml.includes(`id="${fragment}"`), `${file}: missing anchor ${url}`);
-      }
-    }
-    for (const match of html.matchAll(/href="#([^"]+)"/g)) {
-      assert.ok(html.includes(`id="${match[1]}"`), `${file}: missing page anchor ${match[1]}`);
-    }
+test('Brand assets, styles, motion, site map and bookmarks', () => {
+  for (const [,path] of styles.matchAll(/url\("([^"]+)"\)/g)) assert.ok(fs.existsSync(local(path)),path);
+  for (const path of ['assets/share.jpg','assets/illipe-brandmark.svg','assets/fonts/OFL.txt']) {
+    assert.ok(fs.existsSync(local(path)));
   }
-});
-
-test('responsive and accessible motion remains available', () => {
-  const css = read('polish.css');
-  const js = read('main.js');
-  assert.match(css, /max-width:420px/);
-  assert.match(css, /max-width:760px/);
-  assert.match(css, /prefers-reduced-motion:reduce/);
-  assert.match(js, /IntersectionObserver/);
-  assert.match(js, /prefers-reduced-motion: reduce/);
-  assert.match(js, /Escape/);
-  assert.match(js, /\.inert\s*=/);
-});
-
-test('brand sources and sitemap are coherent', () => {
-  for (const asset of [
-    'assets/illipe-wordmark.svg',
-    'assets/illipe-hero-editorial.webp',
-    'assets/aplunio-logo-on-dark.svg',
-    'favicon.svg'
-  ]) assert.ok(fs.existsSync(path.join(root, asset)), asset);
-  const map = read('sitemap.xml');
-  for (const [, canonical] of urls) assert.ok(map.includes(canonical));
+  for (const logo of ['logo','symbole']) {
+    const svg = read('assets/aplunio-' + logo + '.svg');
+    assert.match(svg, /#ED9B71/i);
+    assert.doesNotMatch(svg, /#145BFF/i);
+  }
+  assert.match(styles,/prefers-reduced-motion: reduce/);
+  assert.match(read('main.js'),/Escape/);
+  assert.match(read('main.js'),/window.location.replace\("\/contact\/"\)/);
+  assert.match(htmlFor('/work/'), /id="aplunio"/);
   assert.match(read('robots.txt'), /Sitemap:\s*https:\/\/illipe\.org\/sitemap\.xml/);
-});
-
-test('Contact is a dedicated route, with public channels and no admin account', () => {
-  const contact = read('contact/index.html');
-  assert.ok(contact.includes('href="mailto:contact@illipe.org"'));
-  assert.ok(contact.includes('href="mailto:partnerships@illipe.org"'));
-  assert.ok(contact.includes('id="contact-heading"'));
-  assert.ok(contact.includes('href="/contact/" aria-current="page"'));
-  for (const [file] of urls) {
-    const html = read(file);
-    assert.ok(html.includes('href="/contact/"'), file + ': missing direct route');
-    assert.ok(!html.includes('href="/#contact"'), file + ': obsolete anchor');
-    assert.ok(!html.includes('admin@illipe.org'), file + ': admin must stay private');
-    assert.ok(!html.includes('PUBLIC CONTACT DETAILS — IN PREPARATION'));
-    assert.ok(html.includes('href="mailto:contact@illipe.org"'), file + ': footer contact missing');
-    if (file !== 'contact/index.html') {
-      assert.ok(html.includes('class="inquiry-section"'), file + ': missing CTA');
-      assert.ok(!html.includes('class="contact-section"'), file + ': duplicated contact section');
-      assert.ok(!html.includes('href="mailto:partnerships@illipe.org"'));
-    }
-  }
-  assert.ok(read('main.js').includes('window.location.hash === "#contact"'));
-  assert.ok(read('main.js').includes('window.location.replace("/contact/")'));
-  const css = read('polish.css');
-  assert.ok(css.includes('.page-contact .contact-landing-grid'));
-  assert.ok(css.includes('.contact-item:focus-visible'));
-  assert.ok(css.includes('@media(max-width:420px)'));
 });
